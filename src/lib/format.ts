@@ -121,13 +121,24 @@ export function formatDayLabel(iso: string): string {
 /** Callsign prefix (3-letter ICAO airline code) -> flight number, e.g. DLH123 -> LH 123. */
 export function callsignToFlightNumber(callsign: string | null): string | null {
   if (!callsign) return null;
-  const match = /^([A-Z]{3})(\d{1,4}[A-Z]?)$/.exec(callsign.trim().toUpperCase());
+  // ICAO airline designator (3 letters) followed by an alphanumeric flight number
+  // containing at least one digit, e.g. DLH123, EJU19UQ, DLH1EE.
+  const match = /^([A-Z]{3})((?=[A-Z0-9]*\d)[A-Z0-9]{1,5})$/.exec(callsign.trim().toUpperCase());
   if (!match) return null;
   return `${match[1]} ${match[2]}`;
 }
 
+function cleanLabelPart(value: string | null | undefined): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 export function flightPrimaryLabel(flight: Pick<Flight, 'callsign' | 'flightNumber' | 'registration' | 'hex'>): string {
-  return flight.callsign || flight.flightNumber || flight.registration || flight.hex.toUpperCase();
+  return (
+    cleanLabelPart(flight.callsign) ||
+    cleanLabelPart(flight.flightNumber) ||
+    cleanLabelPart(flight.registration) ||
+    flight.hex.trim().toUpperCase()
+  );
 }
 
 export function flightDisplayName(flight: Pick<Flight, 'callsign' | 'airline' | 'airlineIata' | 'flightNumber'>): string {
