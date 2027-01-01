@@ -1,11 +1,12 @@
-export default function PlacesPlaceholderPage() {
-  return (
-    <div className="page">
-      <div className="pageHeader">
-        <span className="eyebrow">Saved places</span>
-        <h1 className="displayTitle">Places</h1>
-        <p className="lede">Saved place management is implemented on the saved-places feature branch.</p>
-      </div>
-    </div>
-  );
+import type { Metadata } from 'next';
+import { PlacesClient } from './PlacesClient';
+
+export const metadata: Metadata = {
+  title: 'Saved places',
+  description:
+    'Save reference points with a 5–50 km radius and switch the nearby flight reference in one tap.',
+};
+
+export default function PlacesPage() {
+  return <PlacesClient />;
 }
