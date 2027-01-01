@@ -23,7 +23,7 @@ Flightsie is a mobile-first, installable PWA for the EU: live nearby flights fro
 | Flight detail page with telemetry, route, metadata, share, archived fallback | Live |
 | Viewed-flight history with search, filters, sort, delete/clear | Live |
 | Three.js viewer: orbit/zoom, reset, auto-rotate, keyboard, fullscreen, fallback | Live |
-| Type-exact procedural aircraft catalog + airline liveries | Live (see [models](#3d-models)) |
+| Type-exact procedural aircraft catalog (27 ICAO types) + 27 airline livery presets | Live (see [models](#3d-models)) |
 | Installable PWA with offline app shell + cached API responses | Live |
 | Settings: units, local/UTC time, auto-rotate, JSON export, clear local data | Live |
 | About / sources / privacy / roadmap | Live |
@@ -154,7 +154,7 @@ docs/
 
 ## Testing and CI
 
-- **Unit tests (Vitest):** geo math (haversine/bearing), provider parsing, radius/filter/freshness rules, store actions (places, radius clamp, history dedupe/archive, export/reset), formatter helpers, model resolver/livery mapping.
+- **Unit tests (Vitest, 106 passing):** geo math (haversine/bearing), provider parsing, radius/filter/freshness rules, store actions (places, radius clamp, history dedupe/archive, export/reset), formatter helpers, model resolver/livery mapping.
 - **CI:** `.github/workflows/ci.yml` runs `npm ci`, `npm run typecheck`, `npm test`, `npm run build` on Node 22 for pushes and PRs to `main`.
 - **Not yet automated:** browser E2E (Playwright), real-device performance traces, screen-reader passes, Lighthouse budgets and load tests. These remain on the validation checklist in `docs/ROADMAP.md`.
 
