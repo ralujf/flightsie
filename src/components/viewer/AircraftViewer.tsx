@@ -186,7 +186,14 @@ export default function AircraftViewer({
         pending = instance;
         instance.init();
         instance.setAutoRotate(autoRotateRef.current);
-        instance.setAircraft(specRef.current, regRef.current);
+        let appliedSpec = specRef.current;
+        await instance.setAircraft(appliedSpec, regRef.current);
+        // Livery assets load asynchronously; if the inputs changed while we
+        // waited, build the latest aircraft before exposing the controller.
+        while (!cancelled && specRef.current !== appliedSpec) {
+          appliedSpec = specRef.current;
+          await instance.setAircraft(appliedSpec, regRef.current);
+        }
         if (cancelled) {
           instance.dispose();
           pending = null;
@@ -233,9 +240,8 @@ export default function AircraftViewer({
   useEffect(() => {
     const controller = controllerRef.current;
     if (!controller) return;
-    try {
-      controller.setAircraft(spec, regLabel);
-    } catch (error) {
+    void controller.setAircraft(spec, regLabel).catch((error: unknown) => {
+      if (controllerRef.current !== controller) return;
       controllerRef.current = null;
       try {
         controller.dispose();
@@ -248,7 +254,7 @@ export default function AircraftViewer({
           : FALLBACK_ERROR_MESSAGE,
       );
       setStatus('error');
-    }
+    });
   }, [spec, regLabel]);
 
   // Keep the scene's auto-rotation flag in sync with the toggle.
@@ -555,6 +561,10 @@ export default function AircraftViewer({
         >
           {dimsText}
         </span>
+        <p className={styles.credit}>
+          Procedural geometry · {livery ? `${livery.name} marks via Soaring Symbols / pics.avs.io` : 'house livery'} · airline
+          marks identify their owners and imply no endorsement.
+        </p>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AircraftModelSpec } from '@/lib/aircraft/model';
+import { loadAirlineAssets } from '@/lib/aircraft/assets';
 import { buildAircraft, type BuiltAircraft } from './geometry';
 
 export interface SceneCallbacks {
@@ -60,6 +61,8 @@ export class AircraftScene {
 
   private aircraftRoot: any = null;
   private built: BuiltAircraft | null = null;
+  /** Monotonic token that invalidates stale async model builds. */
+  private buildToken = 0;
 
   private resizeObserver: ResizeObserver | null = null;
   private intersectionObserver: IntersectionObserver | null = null;
@@ -207,14 +210,30 @@ export class AircraftScene {
     this.resize();
   }
 
-  setAircraft(spec: AircraftModelSpec, registration: string | null): void {
+  async setAircraft(spec: AircraftModelSpec, registration: string | null): Promise<void> {
     if (!this.initialised || this.disposed || !this.scene || !this.renderer) return;
+    const token = ++this.buildToken;
+
+    // Wait for bundled airline logos / tail art for this livery. The loader
+    // never rejects; missing assets resolve to null and the builder falls back
+    // to its typographic title / painted tail.
+    const assets = await loadAirlineAssets(spec.livery?.key ?? null);
+    if (
+      token !== this.buildToken ||
+      this.disposed ||
+      !this.initialised ||
+      !this.scene ||
+      !this.renderer
+    ) {
+      return;
+    }
 
     this.clearAircraft();
     this.cancelTween();
 
     const built = buildAircraft(spec, registration, {
       maxAnisotropy: this.renderer.capabilities.getMaxAnisotropy(),
+      assets,
     });
     const rootGroup = new THREE.Group();
     rootGroup.name = 'aircraft-root';
@@ -239,6 +258,7 @@ export class AircraftScene {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.buildToken += 1;
     this.stopLoop();
 
     if (this.canvas) {

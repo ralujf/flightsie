@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "airline-assets": "node scripts/fetch-airline-assets.mjs"
   },
   "engines": {
     "node": ">=20.9.0"

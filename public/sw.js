@@ -1,5 +1,5 @@
 /* Flightsie service worker: app-shell precache + network-first live data with offline fallback. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `flightsie-shell-${VERSION}`;
 const DATA_CACHE = `flightsie-data-${VERSION}`;
 const SHELL_URLS = [
@@ -113,6 +113,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/airlines/') ||
     SHELL_URLS.includes(url.pathname)
   ) {
     event.respondWith(cacheFirst(request));

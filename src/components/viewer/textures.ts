@@ -7,6 +7,7 @@
  * GLB/.blend masters are tracked in issue #10.
  */
 import * as THREE from 'three';
+import type { AirlineAssetImages } from '@/lib/aircraft/assets';
 
 export interface RGB {
   r: number;
@@ -319,6 +320,8 @@ export interface DecalTextureOptions {
   zWindowFront: number;
   zRegistration: number;
   maxAnisotropy: number;
+  /** Bundled real airline mark images (logo / white logo / tail) for this livery. */
+  assets?: AirlineAssetImages | null;
 }
 
 export function createDecalTexture(opts: DecalTextureOptions): any | null {
@@ -339,6 +342,7 @@ export function createDecalTexture(opts: DecalTextureOptions): any | null {
     zWindowFront,
     zRegistration,
     maxAnisotropy,
+    assets,
   } = opts;
 
   if (!hasWindows && !liveryName && !registration) return null;
@@ -359,7 +363,10 @@ export function createDecalTexture(opts: DecalTextureOptions): any | null {
   const yOfT = (t: number): number => heightPx - t * pxPerM;
 
   const ink = titleInk(primary, secondary);
-  const windowHeightM = Math.min(0.34, decalHeightM * 0.3);
+  const bodyIsLight = isLightColor(primary);
+  // Slightly smaller cabins windows than the first pass: closer to the door-height
+  // ovals on real narrowbodies and less likely to read as a dotted line at distance.
+  const windowHeightM = Math.min(0.28, decalHeightM * 0.235);
   const windowWidthM = windowHeightM * 0.72;
   const tWindow = decalHeightM * 0.43;
   const yWindowCentre = yOfT(tWindow);
@@ -390,66 +397,86 @@ export function createDecalTexture(opts: DecalTextureOptions): any | null {
     }
   }
 
-  // Airline name above the window row.
+  // Airline brand mark above the window row. Real bundled logo artwork is
+  // preferred; the typographic title remains as a fallback when a carrier has
+  // no logo asset yet (or images are unavailable offline).
   if (liveryName) {
-    const title = liveryName.toUpperCase();
     const zTitle = windowCount > 0 ? zWindowFront - ((windowCount - 1) * windowPitch) / 2 : (zForward + zRear) / 2;
     const cx = xOfZ(zTitle);
     const cy = yOfT(decalHeightM * 0.8);
-    let fontPx = Math.min(0.46, decalHeightM * 0.3) * pxPerM;
-    const maxWidth = widthPx * 0.36;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ink;
-    setLetterSpacing(ctx, `${(fontPx * 0.07).toFixed(1)}px`);
-    ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
-    let measured = ctx.measureText(title).width;
-    if (measured > maxWidth) {
-      fontPx *= maxWidth / measured;
-      ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
-      setLetterSpacing(ctx, `${(fontPx * 0.07).toFixed(1)}px`);
-      measured = ctx.measureText(title).width;
-    }
-    // Subtle under-title accent rule for punchier liveries.
-    ctx.globalAlpha = 0.92;
-    ctx.fillText(title, cx, cy);
-    ctx.globalAlpha = 1;
-    const ruleW = Math.min(measured, maxWidth) * 0.42;
-    const ruleY = cy + fontPx * 0.56;
-    if (ruleY < yWindowCentre - winH * 0.62) {
-      ctx.fillStyle = accent;
-      ctx.fillRect(cx - ruleW / 2, ruleY, ruleW, Math.max(1.5, fontPx * 0.055));
-    }
-  }
+    const maxWidth = widthPx * 0.42;
+    const maxHeight = decalHeightM * 0.36 * pxPerM;
+    const logoImage = assets
+      ? bodyIsLight
+        ? assets.logo ?? assets.logoWhite
+        : assets.logoWhite ?? assets.logo
+      : null;
+    let drewLogo = false;
 
-  // Registration near the tail.
-  if (registration) {
-    const cx = xOfZ(zRegistration);
-    const cy = yWindowCentre;
-    const gap = windowWidthM * 1.15;
-    const maxLeft = winW * 0.55;
-    const maxRight = widthPx - winW * 0.55;
-    if (cx > maxLeft && cx < maxRight) {
-      let fontPx = Math.min(0.34, decalHeightM * 0.24) * pxPerM;
+    if (logoImage && logoImage.naturalWidth > 0 && logoImage.naturalHeight > 0) {
+      const scale = Math.min(maxWidth / logoImage.naturalWidth, maxHeight / logoImage.naturalHeight);
+      const drawW = logoImage.naturalWidth * scale;
+      const drawH = logoImage.naturalHeight * scale;
+      const x = cx - drawW / 2;
+      const y = cy - drawH / 2;
+      // Dark fuselage with only a full-colour logo available: use a subtle light
+      // plaque so the mark stays legible instead of disappearing into the paint.
+      const colourLogoOnDark = !bodyIsLight && logoImage === assets?.logo && logoImage !== assets?.logoWhite;
+      if (colourLogoOnDark) {
+        const pad = Math.max(3, drawH * 0.16);
+        roundRectPath(ctx, x - pad, y - pad, drawW + pad * 2, drawH + pad * 2, Math.min(8, drawH * 0.2));
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.97;
+      ctx.drawImage(logoImage, x, y, drawW, drawH);
+      ctx.restore();
+      drewLogo = true;
+    }
+
+    if (!drewLogo) {
+      const title = liveryName.toUpperCase();
+      let fontPx = Math.min(0.4, decalHeightM * 0.27) * pxPerM;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = ink;
-      setLetterSpacing(ctx, `${(fontPx * 0.04).toFixed(1)}px`);
+      setLetterSpacing(ctx, `${(fontPx * 0.07).toFixed(1)}px`);
       ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
-      const limit = widthPx * 0.105;
-      let measured = ctx.measureText(registration).width;
-      if (measured > limit) {
-        fontPx *= limit / measured;
+      const measured = ctx.measureText(title).width;
+      if (measured > maxWidth) {
+        fontPx *= maxWidth / measured;
         ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
-        setLetterSpacing(ctx, `${(fontPx * 0.04).toFixed(1)}px`);
-        measured = ctx.measureText(registration).width;
+        setLetterSpacing(ctx, `${(fontPx * 0.07).toFixed(1)}px`);
       }
-      // Keep clear of the nearest window: nudge toward the tail end if needed.
-      const lastWindowX =
-        windowCount > 0 ? xOfZ(zWindowFront - (windowCount - 1) * windowPitch) : -Infinity;
-      const overlaps = windowCount > 0 && Math.abs(cx - lastWindowX) < (measured + winW) / 2 + gap * 0.4;
-      const tailward = side === 'right' ? Math.min(widthPx - winW * 0.45 - measured / 2, cx + gap * 0.8) : Math.max(winW * 0.45 + measured / 2, cx - gap * 0.8);
-      const drawX = overlaps ? tailward : cx;
+      ctx.globalAlpha = 0.94;
+      ctx.fillText(title, cx, cy);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Registration sits above the window row near the tail so it can never collide
+  // with the cabin windows (the first version placed it at window height).
+  if (registration) {
+    const cx = xOfZ(zRegistration);
+    const cy = yOfT(decalHeightM * 0.7);
+    let fontPx = Math.min(0.24, decalHeightM * 0.18) * pxPerM;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ink;
+    setLetterSpacing(ctx, `${(fontPx * 0.04).toFixed(1)}px`);
+    ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
+    const limit = widthPx * 0.11;
+    let measured = ctx.measureText(registration).width;
+    if (measured > limit) {
+      fontPx *= limit / measured;
+      ctx.font = `800 ${fontPx}px ${FONT_STACK}`;
+      setLetterSpacing(ctx, `${(fontPx * 0.04).toFixed(1)}px`);
+      measured = ctx.measureText(registration).width;
+    }
+    const margin = Math.max(winW * 0.7, widthPx * 0.012);
+    const drawX = Math.min(widthPx - margin - measured / 2, Math.max(margin + measured / 2, cx));
+    if (drawX + measured / 2 <= widthPx && drawX - measured / 2 >= 0) {
       ctx.fillText(registration, drawX, cy);
     }
   }
@@ -469,10 +496,15 @@ export interface TailTextureOptions {
   primary: string;
   secondary: string;
   accent: string;
+  /** Bundled tail-fin design image for this carrier (if one exists). */
+  tailImage?: HTMLImageElement | null;
+  /** Full-colour and white airline marks, used on the fin when no tail design exists. */
+  logoImage?: HTMLImageElement | null;
+  logoWhiteImage?: HTMLImageElement | null;
 }
 
 export function createTailTexture(opts: TailTextureOptions, maxAnisotropy: number): any {
-  const { primary, secondary, accent } = opts;
+  const { primary, secondary, accent, tailImage, logoImage, logoWhiteImage } = opts;
   const size = 512;
   const { canvas, ctx } = createCanvas(size, size);
   const W = size;
@@ -492,6 +524,22 @@ export function createTailTexture(opts: TailTextureOptions, maxAnisotropy: numbe
   sheen.addColorStop(1, 'rgba(0,0,0,0.12)');
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, W, H);
+
+  // Real carrier tail artwork, when bundled. The transparent areas of the
+  // artwork intentionally reveal the brand-colour base painted above.
+  if (tailImage && tailImage.naturalWidth > 0 && tailImage.naturalHeight > 0) {
+    ctx.save();
+    ctx.drawImage(tailImage, 0, 0, W, H);
+    ctx.restore();
+    const rootShade = ctx.createLinearGradient(0, H * 0.72, 0, H);
+    rootShade.addColorStop(0, 'rgba(0,0,0,0)');
+    rootShade.addColorStop(1, 'rgba(0,0,0,0.2)');
+    ctx.fillStyle = rootShade;
+    ctx.fillRect(0, H * 0.72, W, H * 0.28);
+    ctx.fillStyle = rgba(mixHex(secondary, '#ffffff', 0.5), 0.35);
+    ctx.fillRect(0, 0, W, Math.max(2, H * 0.01));
+    return toTexture(canvas, maxAnisotropy);
+  }
 
   const ink = contrastInk(secondary, '#0B1B2E', '#FFFFFF');
 
@@ -520,34 +568,51 @@ export function createTailTexture(opts: TailTextureOptions, maxAnisotropy: numbe
   ctx.fill();
   ctx.restore();
 
-  // Emblem: ring + stylised wing/arrow mark, symmetric so both fin sides match.
+  // Brand mark on the fin. Prefer the actual bundled airline logo (white on
+  // saturated/dark tails, full-colour on pale tails); fall back to a geometric
+  // emblem only when no logo asset is available.
   const cx = W * 0.5;
-  const cy = H * 0.34;
-  const r = W * 0.135;
-  ctx.save();
-  ctx.strokeStyle = rgba(ink, 0.92);
-  ctx.lineWidth = W * 0.026;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(cx - r * 0.66, cy + r * 0.16);
-  ctx.lineTo(cx, cy - r * 0.56);
-  ctx.lineTo(cx + r * 0.66, cy + r * 0.16);
-  ctx.lineTo(cx, cy + r * 0.44);
-  ctx.closePath();
-  ctx.fillStyle = rgba(ink, 0.92);
-  ctx.fill();
-  // Small accent chevron inside the mark.
-  ctx.beginPath();
-  ctx.moveTo(cx - r * 0.3, cy + r * 0.1);
-  ctx.lineTo(cx, cy - r * 0.22);
-  ctx.lineTo(cx + r * 0.3, cy + r * 0.1);
-  ctx.lineTo(cx, cy + r * 0.24);
-  ctx.closePath();
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.restore();
+  const cy = H * 0.36;
+  const tailLogo = isLightColor(secondary)
+    ? logoImage ?? logoWhiteImage
+    : logoWhiteImage ?? logoImage;
+  if (tailLogo && tailLogo.naturalWidth > 0 && tailLogo.naturalHeight > 0) {
+    const maxW = W * 0.7;
+    const maxH = H * 0.28;
+    const scale = Math.min(maxW / tailLogo.naturalWidth, maxH / tailLogo.naturalHeight);
+    const drawW = tailLogo.naturalWidth * scale;
+    const drawH = tailLogo.naturalHeight * scale;
+    ctx.save();
+    ctx.globalAlpha = 0.97;
+    ctx.drawImage(tailLogo, cx - drawW / 2, cy - drawH / 2, drawW, drawH);
+    ctx.restore();
+  } else {
+    // Geometric fallback emblem: ring + stylised wing/arrow mark.
+    const r = W * 0.135;
+    ctx.save();
+    ctx.strokeStyle = rgba(ink, 0.92);
+    ctx.lineWidth = W * 0.026;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.66, cy + r * 0.16);
+    ctx.lineTo(cx, cy - r * 0.56);
+    ctx.lineTo(cx + r * 0.66, cy + r * 0.16);
+    ctx.lineTo(cx, cy + r * 0.44);
+    ctx.closePath();
+    ctx.fillStyle = rgba(ink, 0.92);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.3, cy + r * 0.1);
+    ctx.lineTo(cx, cy - r * 0.22);
+    ctx.lineTo(cx + r * 0.3, cy + r * 0.1);
+    ctx.lineTo(cx, cy + r * 0.24);
+    ctx.closePath();
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.restore();
+  }
 
   // Top cap highlight.
   ctx.fillStyle = rgba(mixHex(secondary, '#ffffff', 0.5), 0.5);
