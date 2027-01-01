@@ -1,31 +1,587 @@
-.placeholder {
-  min-height: 320px;
+/* Flightsie 3D aircraft viewer — card, stage, overlays and fallbacks. */
+
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #071221;
+  color: var(--text);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* CSS fallback fullscreen overlay (when the Fullscreen API is unavailable). */
+.rootExpanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #071221;
+}
+
+/* Native Fullscreen API presentation. */
+.root:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  background: #071221;
+}
+
+.root::backdrop {
+  background: #071221;
+}
+
+/* ── Stage ─────────────────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  width: 100%;
+  /* Explicit responsive hero height (≈16:10 on desktop, min 380px phones).
+     Avoids aspect-ratio + min-height, whose transferred min-content width
+     would otherwise inflate the card width inside column-flex page shells. */
+  min-width: 0;
+  height: clamp(380px, 96vw, 520px);
+  overflow: hidden;
+  background: #081627;
+  touch-action: pan-y;
+}
+
+@media (min-width: 721px) {
+  .stage {
+    height: clamp(520px, 40vw, 680px);
+  }
+}
+
+.rootExpanded .stage,
+.root:fullscreen .stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  height: auto;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 75% at 50% 4%, rgba(88, 178, 255, 0.32), transparent 60%),
+    radial-gradient(55% 48% at 84% 86%, rgba(99, 210, 255, 0.16), transparent 70%),
+    radial-gradient(48% 42% at 10% 78%, rgba(255, 180, 84, 0.08), transparent 70%),
+    linear-gradient(180deg, #102a47 0%, #0a1b31 44%, #050d19 100%);
+}
+
+/* Faint runway-centreline / horizon grid behind the aircraft. */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, transparent 62%, rgba(140, 190, 240, 0.07) 62.2%, transparent 62.5%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 86px,
+      rgba(140, 190, 240, 0.045) 86px 87px
+    );
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 40%, rgba(0, 0, 0, 0.9) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 40%, rgba(0, 0, 0, 0.9) 100%);
+  opacity: 0.9;
+}
+
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px rgba(2, 8, 16, 0.7);
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+/* ── Top-left badges ───────────────────────────────────────────────────── */
+
+.badges {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 164px);
+  pointer-events: none;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.modelBadge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.72);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.66);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.chipExact {
+  border-color: rgba(89, 217, 163, 0.5);
+  background: rgba(89, 217, 163, 0.15);
+  color: #a5f3d4;
+}
+
+.chipRep {
+  border-color: rgba(255, 180, 84, 0.52);
+  background: rgba(255, 180, 84, 0.16);
+  color: #ffd9a6;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.regChip {
+  font-family: var(--font-mono);
+  letter-spacing: 0.09em;
+  color: #fff;
+}
+
+.typeName {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.5);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ── Top-right controls ────────────────────────────────────────────────── */
+
+.controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+}
+
+.controlBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(7, 16, 29, 0.74);
+  color: var(--text);
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.controlBtn svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+.controlBtn:hover {
+  background: rgba(22, 46, 76, 0.88);
+  border-color: rgba(148, 190, 235, 0.48);
+}
+
+.controlBtn:active {
+  transform: translateY(1px);
+}
+
+.controlBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.controlBtn[aria-pressed='true'] {
+  border-color: rgba(99, 210, 255, 0.7);
+  background: rgba(99, 210, 255, 0.2);
+  color: #c4f0ff;
+  box-shadow: 0 0 0 3px rgba(99, 210, 255, 0.12);
+}
+
+/* ── Bottom overlays ───────────────────────────────────────────────────── */
+
+.repBadge {
+  position: absolute;
+  left: 14px;
+  bottom: 44px;
+  z-index: 3;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 180, 84, 0.3);
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.56);
+  color: rgba(255, 214, 160, 0.9);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 3;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.42);
+  color: rgba(200, 217, 236, 0.86);
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Loading / context-lost overlays ───────────────────────────────────── */
+
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 28px;
-  border-radius: 20px;
-  background:
-    radial-gradient(520px 260px at 50% 18%, rgba(46, 184, 240, 0.18), transparent 70%),
-    linear-gradient(180deg, #0c1c31, #07111e);
-  color: var(--text);
+  gap: 12px;
+  padding: 24px;
+  background: radial-gradient(62% 62% at 50% 45%, rgba(7, 17, 31, 0.58), rgba(5, 11, 20, 0.84));
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.loadingStatic {
+  background: rgba(5, 11, 20, 0.72);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2.5px solid rgba(99, 210, 255, 0.22);
+  border-top-color: var(--accent);
+  animation: viewerSpin 0.85s linear infinite;
+}
+
+@keyframes viewerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Static fallback (no WebGL 2 / init error) ─────────────────────────── */
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 74px 20px 46px;
+  overflow: auto;
   text-align: center;
 }
 
-.art {
-  opacity: 0.8;
+.fallbackArt {
+  width: min(82%, 460px);
+  height: auto;
+  flex: 0 1 auto;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.45));
 }
 
-.title {
-  margin: 6px 0 0;
-  font-size: 1.05rem;
-  font-weight: 750;
-}
-
-.sub {
+.fallbackTitle {
   margin: 0;
+  font-size: 1.02rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.fallbackBody {
+  margin: 0;
+  max-width: 48ch;
   color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.fallbackFacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fallbackFacts li {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: rgba(5, 12, 22, 0.6);
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #8fe5ff, #4ec6ff);
+  color: var(--accent-ink);
   font-size: 0.85rem;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(46, 184, 240, 0.24);
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+
+.retryBtn:hover {
+  filter: brightness(1.06);
+}
+
+.retryBtn:active {
+  transform: translateY(1px);
+}
+
+.retryBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ── Footer caption ────────────────────────────────────────────────────── */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: rgba(6, 15, 27, 0.78);
+}
+
+.note {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  max-width: 74ch;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.dims {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* ── Small screens ─────────────────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .badges {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 120px);
+    gap: 5px;
+  }
+
+  .controls {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .controlBtn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .controlBtn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .modelBadge {
+    min-height: 28px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    max-width: 100%;
+  }
+
+  .chip {
+    max-width: 100%;
+    min-height: 24px;
+    padding: 4px 9px;
+    font-size: 0.68rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .repBadge {
+    left: 10px;
+    bottom: 40px;
+    font-size: 0.6rem;
+  }
+
+  .hint {
+    left: 10px;
+    bottom: 10px;
+    font-size: 0.68rem;
+  }
+
+  .fallback {
+    padding: 82px 14px 44px;
+    gap: 8px;
+  }
+
+  .footer {
+    padding: 10px 12px;
+  }
+
+  .dims {
+    white-space: normal;
+  }
+}
+
+/* Keep the CSS-expanded overlay usable with the mobile browser chrome. */
+@media (max-width: 560px) {
+  .rootExpanded .footer,
+  .root:fullscreen .footer {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
 }

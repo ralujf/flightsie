@@ -1,0 +1,466 @@
+/**
+ * Type-exact ICAO type designator catalog for the Flightsie 3D viewer.
+ *
+ * Dimensions are public approximate figures (length / wingspan / height in
+ * metres) for the aircraft in its most common European configuration
+ * (e.g. sharklets / winglets fitted where typical). They exist to drive the
+ * procedural Three.js proportions — they are not airworthiness data.
+ *
+ * The runtime procedural models in `src/components/viewer` are the current
+ * source of 3D geometry. Authored GLB/.blend masters are tracked separately
+ * in issue #10.
+ */
+import type { AircraftFamily } from './model';
+
+export interface CatalogEntry {
+  typeCode: string;
+  displayName: string;
+  family: AircraftFamily;
+  dimensionsM: { length: number; wingspan: number; height: number };
+  engines: number;
+  engineType: 'jet' | 'turboprop' | 'none';
+  enginePlacement: 'wing' | 'tail' | 'none';
+  winglets: boolean;
+  tTail: boolean;
+  note: string;
+  /** Approximate fuselage diameter in metres (drives the lathe profile). */
+  fuselageDiameterM?: number;
+  /** Approximate engine nacelle diameter in metres. */
+  engineDiameterM?: number;
+  /** High-wing layout (e.g. Cessna 172). */
+  highWing?: boolean;
+  /** Wing struts (high-wing light aircraft). */
+  wingStruts?: boolean;
+  /** Shrouded Fenestron tail rotor (e.g. EC135). */
+  fenestron?: boolean;
+}
+
+const entries: CatalogEntry[] = [
+  // ── Airbus narrow-body ────────────────────────────────────────────────
+  {
+    typeCode: 'A20N',
+    displayName: 'Airbus A320neo',
+    family: 'narrowbody',
+    dimensionsM: { length: 37.6, wingspan: 35.8, height: 11.76 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.95,
+    engineDiameterM: 2.36,
+    note: 'Type-exact A320neo: 37.6 m long, 35.8 m span with sharklets, 2 × LEAP-1A / PW1100G underwing engines.',
+  },
+  {
+    typeCode: 'A21N',
+    displayName: 'Airbus A321neo',
+    family: 'narrowbody',
+    dimensionsM: { length: 44.51, wingspan: 35.8, height: 11.76 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.95,
+    engineDiameterM: 2.36,
+    note: 'Type-exact A321neo: stretched 44.5 m A320neo family member with 35.8 m sharklet span.',
+  },
+  {
+    typeCode: 'A319',
+    displayName: 'Airbus A319',
+    family: 'narrowbody',
+    dimensionsM: { length: 33.84, wingspan: 35.8, height: 11.76 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.95,
+    engineDiameterM: 2.1,
+    note: 'Type-exact A319: shortened A320 family member, 33.8 m long with 35.8 m sharklet span.',
+  },
+  {
+    typeCode: 'A320',
+    displayName: 'Airbus A320',
+    family: 'narrowbody',
+    dimensionsM: { length: 37.57, wingspan: 35.8, height: 11.76 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.95,
+    engineDiameterM: 2.1,
+    note: 'Type-exact A320ceo: 37.6 m long, 35.8 m span with sharklets, classic European narrow-body twinjet.',
+  },
+  {
+    typeCode: 'A321',
+    displayName: 'Airbus A321',
+    family: 'narrowbody',
+    dimensionsM: { length: 44.51, wingspan: 35.8, height: 11.76 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.95,
+    engineDiameterM: 2.1,
+    note: 'Type-exact A321ceo: 44.5 m stretched A320 airframe with 35.8 m sharklet span.',
+  },
+
+  // ── Airbus wide-body ──────────────────────────────────────────────────
+  {
+    typeCode: 'A333',
+    displayName: 'Airbus A330-300',
+    family: 'widebody',
+    dimensionsM: { length: 63.69, wingspan: 60.3, height: 16.83 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 5.64,
+    engineDiameterM: 2.5,
+    note: 'Type-exact A330-300: 63.7 m long, 60.3 m span wide-body twinjet with canted winglets.',
+  },
+  {
+    typeCode: 'A359',
+    displayName: 'Airbus A350-900',
+    family: 'widebody',
+    dimensionsM: { length: 66.8, wingspan: 64.75, height: 17.05 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 5.96,
+    engineDiameterM: 3.0,
+    note: 'Type-exact A350-900: 66.8 m long, 64.75 m span with blended winglets and 3.0 m fans.',
+  },
+  {
+    typeCode: 'A35K',
+    displayName: 'Airbus A350-1000',
+    family: 'widebody',
+    dimensionsM: { length: 73.79, wingspan: 64.75, height: 17.08 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 5.96,
+    engineDiameterM: 3.1,
+    note: 'Type-exact A350-1000: 73.8 m stretched A350 with 64.75 m span and oversized Trent XWB-97 engines.',
+  },
+
+  // ── Boeing narrow-body ────────────────────────────────────────────────
+  {
+    typeCode: 'B738',
+    displayName: 'Boeing 737-800',
+    family: 'narrowbody',
+    dimensionsM: { length: 39.47, wingspan: 35.79, height: 12.55 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.76,
+    engineDiameterM: 1.62,
+    note: 'Type-exact 737-800: 39.5 m long, 35.8 m span with blended winglets, the classic European holiday narrow-body.',
+  },
+  {
+    typeCode: 'B38M',
+    displayName: 'Boeing 737 MAX 8',
+    family: 'narrowbody',
+    dimensionsM: { length: 39.52, wingspan: 35.92, height: 12.3 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.76,
+    engineDiameterM: 2.16,
+    note: 'Type-exact 737 MAX 8: 39.5 m long, 35.9 m span with split-tip AT winglets and LEAP-1B engines.',
+  },
+  {
+    typeCode: 'B39M',
+    displayName: 'Boeing 737 MAX 9',
+    family: 'narrowbody',
+    dimensionsM: { length: 42.16, wingspan: 35.92, height: 12.3 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.76,
+    engineDiameterM: 2.16,
+    note: 'Type-exact 737 MAX 9: 42.2 m stretched MAX airframe with 35.9 m span and split-tip winglets.',
+  },
+  {
+    typeCode: 'B752',
+    displayName: 'Boeing 757-200',
+    family: 'narrowbody',
+    dimensionsM: { length: 47.32, wingspan: 38.05, height: 13.56 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.7,
+    engineDiameterM: 2.0,
+    note: 'Type-exact 757-200: long, slender 47.3 m narrow-body with 38.1 m span and winglets.',
+  },
+
+  // ── Boeing wide-body ──────────────────────────────────────────────────
+  {
+    typeCode: 'B77W',
+    displayName: 'Boeing 777-300ER',
+    family: 'widebody',
+    dimensionsM: { length: 73.86, wingspan: 64.8, height: 18.55 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: false,
+    tTail: false,
+    fuselageDiameterM: 6.2,
+    engineDiameterM: 3.4,
+    note: 'Type-exact 777-300ER: 73.9 m long, 64.8 m span with raked wingtips and huge GE90-115B engines.',
+  },
+  {
+    typeCode: 'B789',
+    displayName: 'Boeing 787-9 Dreamliner',
+    family: 'widebody',
+    dimensionsM: { length: 62.81, wingspan: 60.12, height: 17.02 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 5.77,
+    engineDiameterM: 2.95,
+    note: 'Type-exact 787-9: 62.8 m long composite wide-body with 60.1 m span and raked wingtips.',
+  },
+  {
+    typeCode: 'B78X',
+    displayName: 'Boeing 787-10 Dreamliner',
+    family: 'widebody',
+    dimensionsM: { length: 68.28, wingspan: 60.12, height: 17.02 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 5.77,
+    engineDiameterM: 2.95,
+    note: 'Type-exact 787-10: 68.3 m stretched Dreamliner keeping the 60.1 m raked-tip wing.',
+  },
+
+  // ── Embraer regional jets ─────────────────────────────────────────────
+  {
+    typeCode: 'E190',
+    displayName: 'Embraer E190',
+    family: 'regional',
+    dimensionsM: { length: 36.24, wingspan: 28.72, height: 10.57 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.01,
+    engineDiameterM: 1.65,
+    note: 'Type-exact E190: 36.2 m regional jet with 28.7 m span, wingtip fences and CF34 engines.',
+  },
+  {
+    typeCode: 'E195',
+    displayName: 'Embraer E195',
+    family: 'regional',
+    dimensionsM: { length: 38.65, wingspan: 28.72, height: 10.57 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.01,
+    engineDiameterM: 1.65,
+    note: 'Type-exact E195: 38.7 m stretched E190 with the same 28.7 m wing.',
+  },
+  {
+    typeCode: 'E295',
+    displayName: 'Embraer E195-E2',
+    family: 'regional',
+    dimensionsM: { length: 41.56, wingspan: 35.1, height: 10.9 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'wing',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 3.01,
+    engineDiameterM: 2.0,
+    note: 'Type-exact E195-E2: 41.6 m second-generation E-Jet with 35.1 m span and large geared turbofans.',
+  },
+
+  // ── Turboprops ────────────────────────────────────────────────────────
+  {
+    typeCode: 'AT76',
+    displayName: 'ATR 72-600',
+    family: 'turboprop',
+    dimensionsM: { length: 27.17, wingspan: 27.05, height: 7.65 },
+    engines: 2,
+    engineType: 'turboprop',
+    enginePlacement: 'wing',
+    winglets: false,
+    tTail: true,
+    fuselageDiameterM: 2.77,
+    engineDiameterM: 1.15,
+    note: 'Type-exact ATR 72-600: high-wing twin turboprop, 27.2 m long with 27.05 m span and T-tail.',
+  },
+  {
+    typeCode: 'DH8D',
+    displayName: 'De Havilland Canada Dash 8-400',
+    family: 'turboprop',
+    dimensionsM: { length: 32.83, wingspan: 28.42, height: 8.43 },
+    engines: 2,
+    engineType: 'turboprop',
+    enginePlacement: 'wing',
+    winglets: false,
+    tTail: true,
+    fuselageDiameterM: 2.77,
+    engineDiameterM: 1.2,
+    note: 'Type-exact Dash 8-400 (Q400): 32.8 m long, 28.4 m span fast twin turboprop with T-tail.',
+  },
+
+  // ── Business jets & regional ──────────────────────────────────────────
+  {
+    typeCode: 'CRJ9',
+    displayName: 'Bombardier CRJ-900',
+    family: 'regional',
+    dimensionsM: { length: 36.4, wingspan: 24.85, height: 7.51 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'tail',
+    winglets: true,
+    tTail: true,
+    fuselageDiameterM: 2.41,
+    engineDiameterM: 1.5,
+    note: 'Type-exact CRJ-900: 36.4 m slim regional jet with rear-fuselage engines, T-tail and 24.9 m span.',
+  },
+  {
+    typeCode: 'C56X',
+    displayName: 'Cessna Citation Excel (C56X)',
+    family: 'light',
+    dimensionsM: { length: 15.79, wingspan: 17.17, height: 5.23 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'tail',
+    winglets: false,
+    tTail: true,
+    fuselageDiameterM: 1.73,
+    engineDiameterM: 1.05,
+    note: 'Type-exact Citation Excel: 15.8 m light business jet with 17.2 m span, rear engines and T-tail.',
+  },
+  {
+    typeCode: 'C25A',
+    displayName: 'Cessna Citation CJ2 (C25A)',
+    family: 'light',
+    dimensionsM: { length: 14.2, wingspan: 15.9, height: 4.56 },
+    engines: 2,
+    engineType: 'jet',
+    enginePlacement: 'tail',
+    winglets: false,
+    tTail: true,
+    fuselageDiameterM: 1.53,
+    engineDiameterM: 0.9,
+    note: 'Type-exact Citation CJ2: 14.2 m entry-level business jet, 15.9 m span, rear engines and T-tail.',
+  },
+
+  // ── Helicopters ───────────────────────────────────────────────────────
+  {
+    typeCode: 'EC45',
+    displayName: 'Eurocopter EC145 / BK117',
+    family: 'helicopter',
+    dimensionsM: { length: 13.0, wingspan: 11.0, height: 3.95 },
+    engines: 2,
+    engineType: 'none',
+    enginePlacement: 'none',
+    winglets: false,
+    tTail: false,
+    fenestron: false,
+    note: 'Type-exact EC145: twin-engine utility helicopter, 13.0 m long, 11.0 m main rotor diameter, conventional tail rotor.',
+  },
+  {
+    typeCode: 'EC35',
+    displayName: 'Eurocopter EC135',
+    family: 'helicopter',
+    dimensionsM: { length: 12.16, wingspan: 10.2, height: 3.51 },
+    engines: 2,
+    engineType: 'none',
+    enginePlacement: 'none',
+    winglets: false,
+    tTail: false,
+    fenestron: true,
+    note: 'Type-exact EC135: twin-engine helicopter, 12.2 m long, 10.2 m main rotor and shrouded Fenestron tail rotor.',
+  },
+
+  // ── Light aircraft ────────────────────────────────────────────────────
+  {
+    typeCode: 'PC12',
+    displayName: 'Pilatus PC-12',
+    family: 'light',
+    dimensionsM: { length: 14.4, wingspan: 16.28, height: 4.26 },
+    engines: 1,
+    engineType: 'turboprop',
+    enginePlacement: 'none',
+    winglets: true,
+    tTail: false,
+    fuselageDiameterM: 1.6,
+    engineDiameterM: 0.9,
+    note: 'Type-exact PC-12: 14.4 m single-engine turboprop with 16.3 m span, winglets and a nose-mounted PT6.',
+  },
+  {
+    typeCode: 'C172',
+    displayName: 'Cessna 172 Skyhawk',
+    family: 'light',
+    dimensionsM: { length: 8.28, wingspan: 11.0, height: 2.72 },
+    engines: 1,
+    engineType: 'turboprop',
+    enginePlacement: 'none',
+    winglets: false,
+    tTail: false,
+    fuselageDiameterM: 1.1,
+    engineDiameterM: 0.78,
+    highWing: true,
+    wingStruts: true,
+    note: 'Type-exact Cessna 172: 8.3 m high-wing, strut-braced light aircraft with 11.0 m span and nose-mounted piston propeller.',
+  },
+];
+
+export const AIRCRAFT_CATALOG: Readonly<Record<string, CatalogEntry>> = Object.freeze(
+  Object.fromEntries(entries.map((entry) => [entry.typeCode, entry])),
+);
+
+export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze(entries);
+
+/** Common non-ICAO shorthand → catalog type code (spaces/hyphens stripped, uppercase). */
+export const TYPE_CODE_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  A320NEO: 'A20N',
+  A321NEO: 'A21N',
+  B737800: 'B738',
+  B7378: 'B738',
+  B737MAX8: 'B38M',
+  B737MAX9: 'B39M',
+  B757200: 'B752',
+  B777300ER: 'B77W',
+  B7879: 'B789',
+  B78710: 'B78X',
+  A330300: 'A333',
+  A350900: 'A359',
+  A3501000: 'A35K',
+  E195E2: 'E295',
+  ATR72: 'AT76',
+  ATR72600: 'AT76',
+  Q400: 'DH8D',
+  DASH8: 'DH8D',
+  CRJ900: 'CRJ9',
+  CITATIONEXCEL: 'C56X',
+  CITATIONCJ2: 'C25A',
+  SKYHAWK: 'C172',
+});
