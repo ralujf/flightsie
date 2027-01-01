@@ -27,7 +27,7 @@ Flightsie is a mobile-first, installable PWA for the EU: live nearby flights fro
 | Installable PWA with offline app shell + cached API responses | Live |
 | Settings: units, local/UTC time, auto-rotate, JSON export, clear local data | Live |
 | About / sources / privacy / roadmap | Live |
-| Auto-deploy from `main` to Vercel | Live |
+| Deploy from `main` to Vercel | Live via the `Deploy to Vercel` GitHub Actions workflow (CLI deploy; repo secrets configured) |
 | Cloud accounts, cross-device sync, account deletion/export API | **Not wired yet** — local-first equivalents are live; see [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Blender `.blend` masters + exported GLB/KTX2 LODs | **Open art-production ticket** (#10) |
 | Paid provider with dated schedules and status | Not purchased; swap path documented |
