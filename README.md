@@ -23,7 +23,7 @@ Flightsie is a mobile-first, installable PWA for the EU: live nearby flights fro
 | Flight detail page with telemetry, route, metadata, share, archived fallback | Live |
 | Viewed-flight history with search, filters, sort, delete/clear | Live |
 | Three.js viewer: orbit/zoom, reset, auto-rotate, keyboard, fullscreen, fallback | Live |
-| Type-exact procedural aircraft catalog (27 ICAO types) + 27 airline livery presets | Live (see [models](#3d-models)) |
+| Type-exact procedural aircraft catalog (27 ICAO types) with bundled **real airline logos + tail designs** | Live (see [models](#3d-models)) |
 | Installable PWA with offline app shell + cached API responses | Live |
 | Settings: units, local/UTC time, auto-rotate, JSON export, clear local data | Live |
 | About / sources / privacy / roadmap | Live |
@@ -60,9 +60,13 @@ adsb.lol · adsbdb · OpenFreeMap · Nominatim
 
 ## 3D models
 
-The viewer is a real Three.js scene: ACES tone mapping, PBR materials, studio environment lighting, soft shadow, OrbitControls, keyboard controls and responsive framing. Models are generated from a catalog of ICAO type designators and public dimensions, with proportions, wings, tail, engines, winglets, windows and decals driven by the type. Airline liveries are inferred from the callsign prefix/operator when recognised; otherwise a neutral livery is shown.
+The viewer is a real Three.js scene: ACES tone mapping, PBR materials, studio environment lighting, soft shadow, OrbitControls, keyboard controls and responsive framing. Models are generated from a catalog of ICAO type designators and public dimensions, with proportions, wings, tail, engines, winglets, windows and decals driven by the type. The operating airline is inferred from the callsign prefix/operator; recognised carriers get **actual airline logo artwork on the fuselage** and **real tail-fin designs where available** (`public/airlines/`, 27 carriers, bundled from Soaring Symbols plus pics.avs.io for Sky Express and SunExpress). Coloured fuselages keep near-white wings/cowls; unknown carriers get a neutral house livery.
 
-**Honest limitation:** these are type-exact parametric representations rendered at runtime, **not photoreal Blender assets**. No `.blend` binary or GLB master is in this repository yet. The original plan calls for one `.blend` master per type/variant, exported to High/Mobile GLB + KTX2 LODs and loaded by the same viewer with the procedural model as fallback. That work is tracked in [issue #10](https://github.com/ralujf/flightsie/issues/10) and specified in [docs/ROADMAP.md](docs/ROADMAP.md). Livery/registration are overlays on shared type geometry; there is no separate mesh per registration.
+**Window/decal fix:** the port-side fuselage decal was sampling the texture vertically flipped, which put logos/registrations on the wrong side of the window row and made window reflections look glitchy. Left-side UVs are now flipped correctly, registrations sit above the window row, and logos use a clean band above slightly smaller rounded cabin windows. See [docs/MODELS.md](docs/MODELS.md).
+
+**Visual references:** the public Blender Boeing listings on <https://free3d.com/3d-models/blender-boeing> (737-800, 787-8, 747-400) were used only as visual benchmarks for proportions, discrete window rows, cockpit glazing and detail density. Those assets are paid/personal-use; no Free3D mesh, `.blend`, texture or preview image is downloaded or redistributed. See [docs/MODELS.md](docs/MODELS.md).
+
+**Honest limitation:** these are type-exact parametric representations rendered at runtime, **not photoreal Blender assets**. No `.blend` binary or GLB master is in this repository yet. The original plan calls for one `.blend` master per type/variant, exported to High/Mobile GLB + KTX2 LODs and loaded by the same viewer with the procedural model as fallback. That work is tracked in [issue #10](https://github.com/ralujf/flightsie/issues/10) and specified in [docs/ROADMAP.md](docs/ROADMAP.md). Livery/registration are overlays on shared type geometry; there is no separate mesh per registration. Airline mark sourcing and trademark notes are in [docs/AIRLINE_LOGOS.md](docs/AIRLINE_LOGOS.md).
 
 ## Accounts and sync status
 
@@ -147,14 +151,17 @@ src/
     server/                  Provider adapters, geo, cache, tests
 public/
   manifest.webmanifest, sw.js, icons/
+  airlines/logos/, airlines/tails/   bundled real airline marks (see docs/AIRLINE_LOGOS.md)
+scripts/
+  fetch-airline-assets.mjs, generate-icons.mjs
 docs/
-  TICKETS.md, ROADMAP.md
-.github/workflows/ci.yml
+  TICKETS.md, ROADMAP.md, MODELS.md, AIRLINE_LOGOS.md
+.github/workflows/ci.yml, deploy.yml
 ```
 
 ## Testing and CI
 
-- **Unit tests (Vitest, 106 passing):** geo math (haversine/bearing), provider parsing, radius/filter/freshness rules, store actions (places, radius clamp, history dedupe/archive, export/reset), formatter helpers, model resolver/livery mapping.
+- **Unit tests (Vitest, 109 passing):** geo math (haversine/bearing), provider parsing, radius/filter/freshness rules, store actions (places, radius clamp, history dedupe/archive, export/reset), formatter helpers, model resolver/livery mapping, bundled airline-mark manifest integrity.
 - **CI:** `.github/workflows/ci.yml` runs `npm ci`, `npm run typecheck`, `npm test`, `npm run build` on Node 22 for pushes and PRs to `main`.
 - **Not yet automated:** browser E2E (Playwright), real-device performance traces, screen-reader passes, Lighthouse budgets and load tests. These remain on the validation checklist in `docs/ROADMAP.md`.
 
@@ -178,7 +185,7 @@ Branches are merged into `main`, which deploys to production on Vercel. Art prod
 - **Local-first:** saved places, viewed-flight history and preferences are stored in this browser only. No analytics or trackers are included.
 - **Location:** device coordinates are requested only on user action, sent to the app backend for the nearby query, and kept in session storage for the current tab unless you explicitly save a place. Precise device coordinates are not written to long-term history.
 - **Deletion/export:** Settings → *Data on this device* lets you export JSON or clear everything locally.
-- **Attribution:** flight positions via [adsb.lol](https://adsb.lol); aircraft metadata/callsign routes via [adsbdb](https://www.adsbdb.com); map tiles by [OpenFreeMap](https://openfreemap.org) with data © OpenStreetMap contributors; geocoding by OpenStreetMap Nominatim. Built with MapLibre GL JS, Three.js, Next.js and React.
+- **Attribution:** flight positions via [adsb.lol](https://adsb.lol); aircraft metadata/callsign routes via [adsbdb](https://www.adsbdb.com); map tiles by [OpenFreeMap](https://openfreemap.org) with data © OpenStreetMap contributors; geocoding by OpenStreetMap Nominatim. Airline logos and tail designs via [Soaring Symbols](https://soaringsymbols.org) and pics.avs.io for Sky Express/SunExpress — marks remain trademarks of their owners and imply no endorsement. [Free3D Blender Boeing listings](https://free3d.com/3d-models/blender-boeing) were used as visual references only; no paid assets are redistributed. Built with MapLibre GL JS, Three.js, Next.js and React.
 - **Disclaimer:** informational only. Not for navigation, air-traffic control, safety, dispatch or any operational decision. ADS-B coverage varies; aircraft may be missing, delayed or mis-decoded. 3D models are type-aware representations, not photographs or surveys of a specific airframe. Route data in the free stage is a callsign-based likely route, not a confirmed schedule.
 - **Licence:** no repository licence has been chosen yet. Third-party data and map providers' terms and attribution requirements continue to apply.
 

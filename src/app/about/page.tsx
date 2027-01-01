@@ -33,6 +33,18 @@ const sources = [
     href: 'https://nominatim.openstreetmap.org',
     note: 'Server-proxied, explicit-submit search with caching. Search results are not stored as a history of what you typed.',
   },
+  {
+    name: 'Soaring Symbols + pics.avs.io',
+    role: 'Real airline logos and tail designs',
+    href: 'https://soaringsymbols.org',
+    note: 'Carrier logos and tail artwork identify the operating airline on the 3D models. Marks remain the trademarks of their owners, imply no endorsement, and were rasterised from Soaring Symbols (plus pics.avs.io for Sky Express and SunExpress).',
+  },
+  {
+    name: 'Free3D Blender Boeing models',
+    role: 'Visual reference only',
+    href: 'https://free3d.com/3d-models/blender-boeing',
+    note: 'Public previews of the Blender 737-800, 787-8 and 747-400 listings were used to benchmark nose/fin proportions, discrete window rows, cockpit glazing and surface detail. No paid meshes, .blend files, textures or preview images are downloaded or redistributed — the runtime geometry is our own procedural code.',
+  },
 ];
 
 export default function AboutPage() {
@@ -125,15 +137,21 @@ export default function AboutPage() {
           <h2 id="models-heading">Type-aware, not a photo of the airframe</h2>
           <p className={styles.bodyText}>
             The live viewer builds an interactive aircraft in Three.js from a per-type catalog: dimensions, wing shape, engine
-            count and placement, winglets, tail configuration and a representative livery derived from the callsign or operator.
-            That makes it an <strong>exact-type representation</strong> for mapped ICAO type codes and a clearly labelled generic
-            representation for unknown ones. It is not a survey-grade digital twin of a specific registration.
+            count and placement, winglets, tail configuration and a livery derived from the callsign or operator. That makes it an{' '}
+            <strong>exact-type representation</strong> for mapped ICAO type codes and a clearly labelled generic representation
+            for unknown ones. It is not a survey-grade digital twin of a specific registration.
           </p>
           <p className={styles.bodyText}>
-            Livery and registration overlays are shown where the data supports them and may be representative. The longer-term
-            art pipeline is tracked openly: high-quality <code>.blend</code> masters per type and variant, exported as High and
-            Mobile GLB/KTX2 levels of detail. Blender masters are not part of this deployment yet, so the runtime uses procedural
-            Three.js geometry.
+            The livery uses <strong>real airline logos</strong> on the fuselage and real tail-fin designs where available —
+            covering 27 European carriers with bundled marks from Soaring Symbols and pics.avs.io. Cabin windows and logos are
+            aligned identically on both sides of the aircraft after fixing a mirrored-decal bug. Public previews of Blender
+            Boeing models on Free3D (737-800, 787-8, 747-400) served as visual benchmarks for window rows, glazing and
+            proportions; no third-party mesh or texture is shipped.
+          </p>
+          <p className={styles.bodyText}>
+            The longer-term art pipeline is still open: high-quality <code>.blend</code> masters per type and variant, exported
+            as High and Mobile GLB/KTX2 levels of detail and loaded by the same viewer. Blender masters are not part of this
+            deployment yet, so the runtime uses procedural Three.js geometry with the bundled real airline marks.
           </p>
           <ul className={styles.checks}>
             <li>Drag, touch, or use arrow keys to orbit; pinch, scroll, or +/− to zoom.</li>
@@ -168,11 +186,12 @@ export default function AboutPage() {
           </div>
           <div className={styles.modelMeta}>
             <span className={`chip ${styles.chipCyan}`}>Type-exact catalog</span>
-            <span className="chip">High + Mobile detail budgets</span>
+            <span className="chip">Real airline logos + tails</span>
+            <span className="chip">Clean window decals on both sides</span>
             <span className="chip">GLB pipeline planned</span>
           </div>
           <p className={styles.modelNote}>
-            Current live stage: procedural parametric models. <strong>.blend masters and GLB LODs remain open art-production work.</strong>
+            Current live stage: procedural parametric models textured with real carrier marks. <strong>.blend masters and GLB LODs remain open art-production work.</strong>
           </p>
         </div>
       </section>
@@ -284,9 +303,11 @@ export default function AboutPage() {
           ))}
         </div>
         <p className={styles.credits}>
-          Built with Next.js, React, MapLibre GL JS, Three.js and OpenFreeMap. Flight positions © their respective contributors
-          via adsb.lol; aircraft metadata and callsign routes via adsbdb; map data © OpenStreetMap contributors, tiles by
-          OpenFreeMap and OpenMapTiles; geocoding by OpenStreetMap Nominatim. Provider terms and attribution requirements apply.
+          Built with Next.js, React, MapLibre GL JS, Three.js and OpenFreeMap. Flight positions via adsb.lol; aircraft metadata
+          and callsign routes via adsbdb; map data © OpenStreetMap contributors, tiles by OpenFreeMap and OpenMapTiles;
+          geocoding by OpenStreetMap Nominatim. Airline logos and tail designs via Soaring Symbols and pics.avs.io; they remain
+          trademarks of their respective airlines and imply no endorsement. Free3D Blender Boeing previews were consulted as
+          visual benchmarks only. Provider terms and attribution requirements apply.
         </p>
       </section>
 

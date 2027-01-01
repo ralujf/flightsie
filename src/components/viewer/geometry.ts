@@ -15,11 +15,14 @@ import {
   type AircraftLivery,
   type AircraftModelSpec,
 } from '@/lib/aircraft/model';
+import { EMPTY_AIRLINE_ASSETS, type AirlineAssetImages } from '@/lib/aircraft/assets';
 import {
   createDecalTexture,
   createFanTexture,
   createFuselageTexture,
   createTailTexture,
+  isLightColor,
+  mixHex,
 } from './textures';
 
 export interface Spinner {
@@ -36,6 +39,8 @@ export interface BuiltAircraft {
 
 export interface BuildOptions {
   maxAnisotropy: number;
+  /** Preloaded bundled airline marks for this livery (logos and tail art). */
+  assets?: AirlineAssetImages;
 }
 
 const DEG = Math.PI / 180;
@@ -43,6 +48,8 @@ const DEG = Math.PI / 180;
 interface BuildContext {
   spec: AircraftModelSpec;
   livery: AircraftLivery;
+  /** Bundled real airline marks (logos / tail designs) for the resolved livery. */
+  assets: AirlineAssetImages;
   /** True when an actual airline livery was matched (controls fuselage titles). */
   hasAirlineLivery: boolean;
   registration: string | null;
@@ -222,7 +229,12 @@ function createCurvedDecalGeometry(
       const a = aMin + (aMax - aMin) * fa;
       positions.push(rr * Math.cos(a), rr * Math.sin(a), z);
       const u = side === 'right' ? 1 - fz : fz;
-      uvs.push(u, fa);
+      // Left-side angles run top → bottom (π − centre ± half), while the
+      // right-side angles run bottom → top. Flip v on the left side so both
+      // decals sample the texture upright; without this the title, registration
+      // and reflection highlights end up below / mirrored around the windows.
+      const v = side === 'right' ? fa : 1 - fa;
+      uvs.push(u, v);
     }
   }
   const row = segA + 1;
@@ -286,6 +298,7 @@ function buildFuselageDecals(ctx: BuildContext, angularCentre: number, angularHa
       zWindowFront,
       zRegistration,
       maxAnisotropy: ctx.maxAnisotropy,
+      assets: ctx.assets,
     });
     if (!texture) continue;
     ctx.ownedTextures.push(texture);
@@ -1165,6 +1178,7 @@ export function buildAircraft(
 ): BuiltAircraft {
   const livery = spec.livery ?? NEUTRAL_LIVERY;
   const hasAirlineLivery = spec.livery !== null;
+  const assets = options.assets ?? EMPTY_AIRLINE_ASSETS;
   const L = spec.dimensionsM.length;
   const W = spec.dimensionsM.wingspan;
   const H = spec.dimensionsM.height;
@@ -1185,7 +1199,14 @@ export function buildAircraft(
     maxAnisotropy,
   );
   const tailTex = createTailTexture(
-    { primary: livery.primary, secondary: livery.secondary, accent: livery.accent },
+    {
+      primary: livery.primary,
+      secondary: livery.secondary,
+      accent: livery.accent,
+      tailImage: assets.tail,
+      logoImage: assets.logo,
+      logoWhiteImage: assets.logoWhite,
+    },
     maxAnisotropy,
   );
   const fanTex = createFanTexture(livery.accent, maxAnisotropy);
@@ -1204,6 +1225,7 @@ export function buildAircraft(
   const ctx: BuildContext = {
     spec,
     livery,
+    assets,
     hasAirlineLivery,
     registration,
     L,
@@ -1223,7 +1245,9 @@ export function buildAircraft(
       clearcoatRoughness: 0.22,
       envMapIntensity: 0.95,
     }),
-    matWing: paint(livery.primary),
+    // Wings, pylons and engine cowlings are normally near-white/grey even when
+    // the fuselage carries a strong brand colour (e.g. easyJet orange).
+    matWing: paint(isLightColor(livery.primary) ? livery.primary : mixHex(livery.primary, '#F4F6F9', 0.86)),
     matSecondary: paint(livery.secondary),
     matTail: new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
