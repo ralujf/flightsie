@@ -1,0 +1,358 @@
+.page {
+  max-width: 1080px;
+}
+
+.heading {
+  max-width: 720px;
+  margin-bottom: clamp(22px, 3.4vw, 38px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.card {
+  min-width: 0;
+  padding: clamp(18px, 2.6vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(165deg, rgba(18, 37, 61, 0.86), rgba(9, 20, 35, 0.92));
+  box-shadow: var(--shadow-soft);
+}
+
+.spanTwo {
+  grid-column: 1 / -1;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.cardTitle {
+  margin-bottom: 5px;
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.cardSub {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(99, 210, 255, 0.22);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cardIconWarm {
+  border-color: rgba(255, 180, 84, 0.25);
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+.prefRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 15px 0;
+  border-top: 1px solid var(--border);
+}
+
+.prefCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.prefLabel {
+  font-size: 0.93rem;
+  font-weight: 650;
+}
+
+.prefHint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  max-width: 56ch;
+}
+
+.segmented {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(4, 10, 19, 0.55);
+}
+
+.segment {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segmentActive {
+  background: linear-gradient(135deg, #8fe5ff, #59c8ff);
+  color: var(--accent-ink);
+}
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(4, 10, 19, 0.7);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.switchThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d7e6f7;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.switchOn {
+  border-color: rgba(99, 210, 255, 0.55);
+  background: rgba(99, 210, 255, 0.24);
+}
+
+.switchOn .switchThumb {
+  transform: translateX(22px);
+  background: var(--accent);
+}
+
+.installList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.installList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.installList strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.osBadge {
+  flex: 0 0 auto;
+  min-width: 66px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: rgba(148, 190, 235, 0.07);
+  color: var(--text-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.micro {
+  margin: 14px 0 0;
+  color: var(--faint);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.stats div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(5, 12, 22, 0.4);
+}
+
+.stats dt {
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dataActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.confirmBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid rgba(255, 123, 123, 0.35);
+  border-radius: 14px;
+  background: var(--danger-soft);
+}
+
+.confirmBox strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.9rem;
+}
+
+.confirmBox p {
+  margin: 0;
+  color: #ffd0d0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.confirmActions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accountCard {
+  grid-column: 1 / -1;
+}
+
+.accountText {
+  margin-bottom: 16px;
+  color: var(--text-soft);
+  font-size: 0.89rem;
+  line-height: 1.62;
+  max-width: 84ch;
+}
+
+.accountText strong {
+  color: var(--text);
+}
+
+.inlineBtn {
+  width: fit-content;
+}
+
+.status {
+  min-height: 22px;
+  margin: 18px 2px 0;
+  color: var(--success);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.footerLinks a {
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-decoration-color: rgba(148, 190, 235, 0.35);
+  text-underline-offset: 3px;
+}
+
+.footerLinks a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .prefRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .segmented {
+    width: 100%;
+  }
+
+  .segment {
+    flex: 1;
+  }
+
+  .confirmBox {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confirmActions {
+    justify-content: flex-end;
+  }
+
+  .installList li {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
